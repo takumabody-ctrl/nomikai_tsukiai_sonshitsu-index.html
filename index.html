@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>飲み会・付き合い残業 人生損失計算機 | SOCIAL OBLIGATION LOSS CALCULATOR</title>
+<meta name="description" content="断れない飲み会・帰れない残業。年間・5年・10年で失うお金と時間を「海外旅行○回分」「副業○時間分」まで換算する人生損失計算機。">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0a0a0f;
+    --orange: #f97316;
+    --orange-deep: #ea580c;
+    --red: #ef4444;
+    --red-deep: #dc2626;
+    --amber: #f59e0b;
+    --green: #22c55e;
+    --cyan: #06b6d4;
+    --text: #f8fafc;
+    --text-dim: #a8a299;
+    --text-mute: #6b6557;
+    --card-bg: #0f0f1a;
+    --card-bg-2: #16161f;
+    --border: #1e1e2e;
+    --border-strong: #2e2e3e;
+    --glow: rgba(249,115,22,0.55);
+    --glow-red: rgba(239,68,68,0.65);
+  }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(249,115,22,0.16) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(239,68,68,0.10) 0%, transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    position: relative;
+  }
+
+  /* ===== PARTICLES ===== */
+  .particles {
+    position: fixed; inset: 0;
+    pointer-events: none; overflow: hidden;
+    z-index: 1;
+  }
+  .particle {
+    position: absolute;
+    bottom: -20px;
+    width: 4px; height: 4px;
+    background: radial-gradient(circle, var(--orange) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+  .particle.coin {
+    width: 10px; height: 10px;
+    background: none;
+  }
+  .particle.coin::before {
+    content: '¥';
+    color: var(--amber);
+    font-size: 11px;
+    font-weight: 900;
+    font-family: 'Orbitron', sans-serif;
+    opacity: 0.5;
+    text-shadow: 0 0 8px var(--orange);
+  }
+  .particle.clock {
+    width: 10px; height: 10px;
+    background: none;
+  }
+  .particle.clock::before {
+    content: '⏱';
+    font-size: 10px;
+    opacity: 0.4;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) translateX(0); opacity: 0; }
+    10%  { opacity: 0.7; }
+    50%  { transform: translateY(-50vh) translateX(var(--drift, 0)); opacity: 0.6; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-110vh) translateX(calc(var(--drift, 0) * 2)); opacity: 0; }
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 16px 60px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ===== HEADER ===== */
+  header.hero { padding: 32px 4px 8px; text-align: center; }
+  .label-en {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 10.5px;
+    letter-spacing: 0.20em;
+    color: var(--orange);
+    display: inline-block;
+    padding: 5px 12px;
+    border: 1px solid var(--orange);
+    border-radius: 4px;
+    margin-bottom: 18px;
+    animation: labelBlink 2.5s ease-in-out infinite;
+  }
+  @keyframes labelBlink {
+    0%, 100% { opacity: 0.55; box-shadow: 0 0 0 rgba(249,115,22,0); }
+    50%      { opacity: 1; box-shadow: 0 0 20px var(--glow); }
+  }
+
+  h1.hero-title {
+    font-family: 'Orbitron', 'Noto Sans JP', sans-serif;
+    font-weight: 900;
+    font-size: 26px;
+    line-height: 1.3;
+    background: linear-gradient(135deg, #fff 0%, #fed7aa 50%, #fdba74 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 18px;
+  }
+
+  /* ===== HEADER VISUAL: 砂時計＋コイン落下 ===== */
+  .hero-visual {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 10px auto 16px;
+  }
+  .hourglass {
+    width: 100%; height: 100%;
+    filter: drop-shadow(0 0 16px var(--glow));
+    animation: tilt 4s ease-in-out infinite;
+  }
+  @keyframes tilt {
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(2deg); }
+  }
+  .coin-drop {
+    position: absolute;
+    top: 30%; left: 50%;
+    transform: translateX(-50%);
+    color: var(--amber);
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 16px;
+    text-shadow: 0 0 12px var(--orange);
+    animation: coinFall 2s ease-in infinite;
+    opacity: 0;
+  }
+  .coin-drop:nth-child(3) { animation-delay: 0.7s; }
+  .coin-drop:nth-child(4) { animation-delay: 1.4s; }
+  @keyframes coinFall {
+    0%   { transform: translateX(-50%) translateY(-12px); opacity: 0; }
+    20%  { opacity: 1; }
+    100% { transform: translateX(-50%) translateY(60px); opacity: 0; }
+  }
+
+  .impact-box {
+    background: linear-gradient(135deg, rgba(249,115,22,0.14), rgba(239,68,68,0.06));
+    border: 1px solid var(--orange);
+    border-radius: 12px;
+    padding: 16px 14px;
+    margin: 18px 0 14px;
+    text-align: left;
+    box-shadow: 0 0 28px rgba(249,115,22,0.12);
+    opacity: 0;
+    animation: fadeUp 1.0s ease 0.3s forwards;
+  }
+  .impact-box .num {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--orange);
+    font-weight: 900;
+    font-size: 20px;
+  }
+  .impact-box p { font-size: 13.5px; color: var(--text); line-height: 1.8; }
+
+  .desc-text {
+    font-size: 13px;
+    color: var(--text-dim);
+    text-align: left;
+    margin-bottom: 22px;
+    padding: 0 4px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 1.0s ease 0.5s forwards;
+  }
+
+  /* ===== PROGRESS ===== */
+  .progress { display: flex; gap: 6px; margin: 14px 0 18px; }
+  .prog-seg {
+    flex: 1; height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .prog-seg.active {
+    background: linear-gradient(90deg, var(--orange), var(--red));
+    box-shadow: 0 0 12px var(--glow);
+  }
+  .prog-seg.active::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmer 2s linear infinite;
+  }
+  @keyframes shimmer {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* ===== STEP ===== */
+  .step {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    animation: fadeUp 0.5s ease;
+  }
+  .step[hidden] { display: none; }
+  .step-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--orange);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .step-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  /* ===== FIELDS ===== */
+  .field { margin-bottom: 22px; }
+  .field-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .field-sub {
+    font-size: 11.5px;
+    color: var(--text-mute);
+    margin-top: -6px;
+    margin-bottom: 8px;
+  }
+  .req {
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 700;
+  }
+
+  /* ===== NUMBER INPUT ===== */
+  .num-input {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--card-bg-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    min-height: 50px;
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+  .num-input:focus {
+    outline: none;
+    border-color: var(--orange);
+    box-shadow: 0 0 18px var(--glow);
+  }
+  .num-input::placeholder { color: var(--text-mute); font-weight: 400; }
+
+  /* ===== OPTIONS ===== */
+  .options { display: grid; gap: 8px; }
+  .opt {
+    background: var(--card-bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 14px;
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-family: inherit;
+    line-height: 1.5;
+  }
+  .opt:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .opt:active { transform: scale(0.98); }
+  .opt.selected {
+    background: linear-gradient(135deg, rgba(249,115,22,0.22), rgba(239,68,68,0.08));
+    border-color: var(--orange);
+    color: #fff;
+    box-shadow: 0 0 18px var(--glow);
+  }
+  .opt.selected::after {
+    content: '✓';
+    margin-left: auto;
+    color: var(--orange);
+    font-weight: 900;
+    font-size: 16px;
+    text-shadow: 0 0 8px var(--orange);
+  }
+
+  /* ===== CHECK ITEM (multi) ===== */
+  .chk-item {
+    background: var(--card-bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-size: 13px;
+    min-height: 46px;
+  }
+  .chk-item:hover { border-color: var(--border-strong); }
+  .chk-item.checked {
+    background: rgba(249,115,22,0.10);
+    border-color: var(--orange);
+  }
+  .chk-item.checked.exempt {
+    background: rgba(34,197,94,0.10);
+    border-color: var(--green);
+  }
+  .chk-box {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border-strong);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    transition: all 0.15s;
+  }
+  .chk-item.checked .chk-box {
+    background: var(--orange);
+    border-color: var(--orange);
+  }
+  .chk-item.checked.exempt .chk-box {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .chk-box::after {
+    content: '';
+    width: 6px; height: 10px;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(45deg) scale(0);
+    transition: transform 0.15s;
+  }
+  .chk-item.checked .chk-box::after { transform: rotate(45deg) scale(1); }
+  .chk-text { color: var(--text); line-height: 1.55; flex: 1; }
+  .chk-exempt-badge {
+    flex-shrink: 0;
+    font-size: 10px;
+    color: var(--green);
+    border: 1px solid var(--green);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 700;
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+
+  /* ===== SLIDER ===== */
+  .slider-group {
+    padding: 14px;
+    background: var(--card-bg-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .slider-val-display {
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    color: var(--orange);
+    font-size: 28px;
+    margin-bottom: 8px;
+    text-shadow: 0 0 12px var(--glow);
+    letter-spacing: 0.04em;
+  }
+  .slider-val-display .yen { font-size: 18px; opacity: 0.8; margin-left: 2px; }
+  .slider-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    margin: 6px 0 4px;
+    overflow: hidden;
+  }
+  .slider-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.15s, background 0.15s;
+    background: linear-gradient(90deg, var(--green), var(--amber), var(--orange), var(--red));
+    width: 30%;
+  }
+  .slider {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 28px;
+    background: transparent;
+    margin-top: 4px;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 4px;
+    background: linear-gradient(90deg, var(--green) 0%, var(--amber) 50%, var(--red) 100%);
+    border-radius: 2px;
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px; height: 24px;
+    background: var(--orange);
+    border: 3px solid #fff;
+    border-radius: 50%;
+    cursor: pointer;
+    margin-top: -10px;
+    box-shadow: 0 0 16px var(--orange), 0 0 32px rgba(249,115,22,0.4);
+    transition: transform 0.1s;
+  }
+  .slider::-webkit-slider-thumb:active { transform: scale(1.2); }
+  .slider::-moz-range-track {
+    height: 4px;
+    background: linear-gradient(90deg, var(--green), var(--amber), var(--red));
+    border-radius: 2px;
+  }
+  .slider::-moz-range-thumb {
+    width: 24px; height: 24px;
+    background: var(--orange);
+    border: 3px solid #fff;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 16px var(--orange);
+  }
+  .slider-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-mute);
+    margin-top: 2px;
+  }
+  .slider-note {
+    font-size: 11px;
+    color: var(--text-mute);
+    margin-top: 8px;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ===== NAV ===== */
+  .nav-row { display: flex; gap: 10px; margin-top: 24px; }
+  .btn {
+    flex: 1;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: all 0.18s;
+    min-height: 54px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--orange), var(--red));
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(249,115,22,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    transform: translateX(-100%);
+    animation: btnShine 3s infinite;
+  }
+  @keyframes btnShine {
+    0%, 60% { transform: translateX(-100%); }
+    100%    { transform: translateX(100%); }
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  /* ===== ERROR ===== */
+  .err {
+    background: rgba(239,68,68,0.10);
+    color: var(--red);
+    border: 1px solid var(--red);
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-top: 12px;
+    text-align: center;
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-8px); }
+    75%      { transform: translateX(8px); }
+  }
+
+  /* ===== RESULT SECTIONS ===== */
+  .result-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 16px;
+    margin-bottom: 14px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.6s ease forwards;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+  .res-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10.5px;
+    letter-spacing: 0.20em;
+    color: var(--orange);
+    font-weight: 700;
+    margin-bottom: 4px;
+    animation: labelBlink 2.5s ease-in-out infinite;
+    display: inline-block;
+  }
+  .res-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+
+  /* ===== MAIN DUAL SCORE ===== */
+  .dual-score {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 10px 0 6px;
+  }
+  .dual-cell {
+    padding: 18px 8px 16px;
+    background: var(--card-bg-2);
+    border-radius: 14px;
+    text-align: center;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .dual-cell.time {
+    border-color: var(--orange);
+    box-shadow: inset 0 0 20px rgba(249,115,22,0.10);
+  }
+  .dual-cell.money {
+    border-color: var(--red);
+    box-shadow: inset 0 0 20px rgba(239,68,68,0.10);
+  }
+  .dual-cell-icon {
+    font-size: 24px;
+    margin-bottom: 4px;
+  }
+  .dual-cell-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .dual-cell-num {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 38px;
+    line-height: 1;
+    color: var(--text);
+    text-shadow: 0 0 18px var(--glow);
+    letter-spacing: -0.02em;
+  }
+  .dual-cell.money .dual-cell-num {
+    text-shadow: 0 0 18px var(--glow-red);
+  }
+  .dual-cell-unit {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+  .dual-cell-unit b { color: var(--orange); font-weight: 700; }
+  .dual-cell.money .dual-cell-unit b { color: var(--red); }
+  .dual-summary {
+    margin-top: 14px;
+    padding: 12px;
+    background: linear-gradient(135deg, rgba(249,115,22,0.10), rgba(239,68,68,0.05));
+    border-left: 3px solid var(--orange);
+    border-radius: 0 10px 10px 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .dual-summary b { color: var(--orange); }
+
+  /* ===== TIMELINE 3-BAR ===== */
+  .tl-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+  }
+  .tl-year {
+    width: 64px;
+    flex-shrink: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    color: var(--text);
+    font-size: 13px;
+    text-align: right;
+  }
+  .tl-bar {
+    flex: 1;
+    height: 32px;
+    background: var(--card-bg-2);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .tl-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 8px;
+    transition: width 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+  }
+  .tl-fill.f1 { background: linear-gradient(90deg, #fb923c, var(--orange)); box-shadow: 0 0 12px rgba(249,115,22,0.35); }
+  .tl-fill.f2 { background: linear-gradient(90deg, var(--orange), var(--amber)); box-shadow: 0 0 14px rgba(245,158,11,0.4); }
+  .tl-fill.f3 { background: linear-gradient(90deg, var(--orange), var(--red)); box-shadow: 0 0 18px rgba(239,68,68,0.5); }
+  .tl-fill.f3.peak {
+    animation: peakGlow 1.4s ease 1.6s 3;
+  }
+  @keyframes peakGlow {
+    0%, 100% { box-shadow: 0 0 18px rgba(239,68,68,0.5); }
+    50%      { box-shadow: 0 0 48px rgba(239,68,68,1), inset 0 0 24px rgba(255,255,255,0.4); }
+  }
+  .tl-amount {
+    width: 100px;
+    text-align: right;
+    flex-shrink: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .tl-amount.peak { color: var(--red); text-shadow: 0 0 8px var(--glow-red); }
+  .tl-warning {
+    margin-top: 12px;
+    padding: 12px;
+    background: rgba(239,68,68,0.10);
+    border: 1px solid var(--red);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.7;
+  }
+  .tl-warning b { color: var(--red); }
+
+  /* ===== CONVERSION CARDS ===== */
+  .conv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .conv-card {
+    padding: 14px 12px;
+    background: var(--card-bg-2);
+    border: 1px solid var(--orange);
+    border-radius: 12px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: cardFade 0.5s ease forwards;
+    transition: transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .conv-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(249,115,22,0.10), transparent 60%);
+    pointer-events: none;
+  }
+  .conv-card:hover { transform: translateY(-2px); border-color: #fff; }
+  @keyframes cardFade {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .conv-icon { font-size: 28px; margin-bottom: 6px; }
+  .conv-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+  .conv-num {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    color: var(--orange);
+    line-height: 1;
+    text-shadow: 0 0 12px var(--glow);
+  }
+  .conv-num .small { font-size: 13px; opacity: 0.85; margin-left: 2px; }
+  .conv-jp {
+    font-size: 11.5px;
+    color: var(--text);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  /* ===== SOCIAL PRESSURE RING ===== */
+  .pressure-wrap {
+    position: relative;
+    width: 200px; height: 200px;
+    margin: 12px auto 8px;
+  }
+  .pressure-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .pressure-track { fill: none; stroke: var(--border); stroke-width: 14; }
+  .pressure-fill {
+    fill: none;
+    stroke: url(#pressGrad);
+    stroke-width: 14;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: drop-shadow(0 0 10px var(--glow));
+  }
+  .pressure-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .pressure-num {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 48px;
+    color: var(--text);
+    line-height: 1;
+    text-shadow: 0 0 14px var(--glow);
+  }
+  .pressure-unit {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .pressure-badge {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 700;
+    border: 1px solid;
+    text-align: center;
+  }
+  .badge-green { background: rgba(34,197,94,0.10); color: var(--green); border-color: var(--green); }
+  .badge-amber { background: rgba(245,158,11,0.10); color: var(--amber); border-color: var(--amber); }
+  .badge-orange { background: rgba(249,115,22,0.10); color: var(--orange); border-color: var(--orange); }
+  .badge-red { background: rgba(239,68,68,0.10); color: var(--red); border-color: var(--red); }
+  .pressure-comment {
+    margin-top: 14px;
+    padding: 14px;
+    background: var(--card-bg-2);
+    border-left: 3px solid var(--orange);
+    border-radius: 0 10px 10px 0;
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+
+  /* ===== BREAKDOWN BAR ===== */
+  .breakdown-bar {
+    width: 100%;
+    height: 40px;
+    margin: 12px 0;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    background: var(--card-bg-2);
+    border: 1px solid var(--border);
+  }
+  .bd-seg {
+    height: 100%;
+    transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: #fff;
+    text-shadow: 0 0 4px rgba(0,0,0,0.5);
+  }
+  .bd-drink { background: linear-gradient(90deg, var(--orange), var(--amber)); }
+  .bd-ot { background: linear-gradient(90deg, var(--red-deep), var(--red)); }
+  .bd-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .bd-leg-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--card-bg-2);
+    border-radius: 8px;
+    font-size: 12.5px;
+  }
+  .bd-leg-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .bd-leg-name { flex: 1; color: var(--text); font-weight: 600; }
+  .bd-leg-val {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    color: var(--text);
+    text-align: right;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .bd-leg-val small { color: var(--text-dim); font-size: 11px; display: block; }
+
+  /* ===== ACTION ===== */
+  .action-list { display: flex; flex-direction: column; gap: 10px; }
+  .action-item {
+    display: flex;
+    gap: 12px;
+    padding: 14px 12px;
+    background: var(--card-bg-2);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--orange);
+    transition: transform 0.2s;
+  }
+  .action-item:hover { transform: translateX(3px); }
+  .action-num {
+    flex-shrink: 0;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange), var(--red));
+    color: #fff;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 12px var(--glow);
+  }
+  .action-text { font-size: 13px; line-height: 1.7; color: var(--text); }
+  .action-headline {
+    padding: 10px 14px;
+    background: linear-gradient(90deg, rgba(249,115,22,0.12), transparent);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--orange);
+  }
+
+  /* ===== EXPERT BANNER ===== */
+  .expert-banner {
+    background: linear-gradient(135deg, rgba(239,68,68,0.14), rgba(249,115,22,0.06));
+    border: 1px solid var(--red);
+    padding: 14px;
+    border-radius: 10px;
+    margin: 14px 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    box-shadow: 0 0 18px rgba(239,68,68,0.15);
+  }
+  .expert-banner b { color: var(--red); }
+  .expert-banner.strong {
+    animation: warnGlow 2.5s ease-in-out infinite;
+  }
+  @keyframes warnGlow {
+    0%, 100% { box-shadow: 0 0 18px rgba(239,68,68,0.15); }
+    50%      { box-shadow: 0 0 32px rgba(239,68,68,0.45); }
+  }
+
+  /* ===== DISCLAIMER ===== */
+  .disclaimer {
+    background: linear-gradient(135deg, rgba(249,115,22,0.08), rgba(245,158,11,0.04));
+    border: 1px solid var(--orange);
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .disclaimer b { color: var(--orange); }
+
+  /* ===== SERIES ===== */
+  .series-list { display: flex; flex-direction: column; gap: 8px; }
+  .series-item {
+    padding: 12px 14px;
+    background: var(--card-bg-2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+    display: block;
+    text-decoration: none;
+    transition: all 0.18s;
+  }
+  .series-item:hover {
+    border-color: var(--orange);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(249,115,22,0.15);
+  }
+  .series-item .price {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 6px;
+    font-family: 'Orbitron', sans-serif;
+  }
+  .price-paid { background: linear-gradient(135deg, var(--orange), var(--red)); color: #fff; }
+  .price-free { background: var(--green); color: #fff; }
+  .price-premium { background: linear-gradient(135deg, var(--red), #b91c1c); color: #fff; }
+  .series-item small {
+    display: block;
+    color: var(--text-dim);
+    font-size: 11.5px;
+    margin-top: 3px;
+  }
+
+  /* ===== SHARE ===== */
+  .share-box {
+    background: var(--card-bg-2);
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 10px 0;
+  }
+  .share-text {
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    margin-bottom: 12px;
+    word-break: break-word;
+  }
+  .share-actions { display: flex; gap: 8px; }
+  .share-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid var(--border-strong);
+    background: var(--card-bg);
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    min-height: 44px;
+  }
+  .share-btn.x { border-color: var(--cyan); color: var(--cyan); }
+  .share-btn:active { transform: scale(0.98); }
+
+  /* ===== RESTART ===== */
+  .restart-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 10px;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    min-height: 48px;
+    transition: all 0.2s;
+  }
+  .restart-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    margin-top: 30px;
+    padding: 24px 12px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+  }
+  footer .brand {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    color: var(--orange);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+    text-shadow: 0 0 8px rgba(249,115,22,0.3);
+  }
+  footer .sub { color: var(--text-mute); font-size: 11px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 360px) {
+    .dual-cell-num { font-size: 32px; }
+    .pressure-num { font-size: 40px; }
+    h1.hero-title { font-size: 22px; }
+    .conv-num { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ PARTICLES ============ -->
+<div class="particles" id="particles"></div>
+
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+  <header class="hero">
+    <div class="label-en">SOCIAL OBLIGATION LOSS CALCULATOR</div>
+    <h1 class="hero-title">飲み会・付き合い残業<br>人生損失計算機</h1>
+
+    <div class="hero-visual">
+      <svg class="hourglass" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="glassG" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f97316"/>
+            <stop offset="100%" stop-color="#ef4444"/>
+          </linearGradient>
+        </defs>
+        <!-- Top frame -->
+        <rect x="20" y="8" width="60" height="4" rx="2" fill="url(#glassG)"/>
+        <!-- Top triangle -->
+        <path d="M 22 12 L 78 12 L 52 58 L 48 58 Z" fill="rgba(249,115,22,0.15)" stroke="url(#glassG)" stroke-width="2"/>
+        <!-- Sand top -->
+        <path d="M 30 18 L 70 18 L 53 50 L 47 50 Z" fill="url(#glassG)" opacity="0.7"/>
+        <!-- Bottom triangle -->
+        <path d="M 48 62 L 52 62 L 78 108 L 22 108 Z" fill="rgba(239,68,68,0.15)" stroke="url(#glassG)" stroke-width="2"/>
+        <!-- Sand bottom -->
+        <path d="M 50 75 L 30 102 L 70 102 Z" fill="url(#glassG)" opacity="0.7"/>
+        <!-- Bottom frame -->
+        <rect x="20" y="108" width="60" height="4" rx="2" fill="url(#glassG)"/>
+      </svg>
+      <div class="coin-drop">¥</div>
+      <div class="coin-drop">¥</div>
+      <div class="coin-drop">¥</div>
+    </div>
+
+    <div class="impact-box">
+      <p>日本のサラリーマンが年間に費やす<br>"付き合い"の時間は平均 <span class="num">247</span> 時間。<br>あなたの場合は <b>何時間・何万円</b>？</p>
+    </div>
+
+    <div class="desc-text">
+      断れない飲み会・帰れない残業。<br>
+      お金と時間の損失を、正直に数値化します。
+    </div>
+  </header>
+
+  <!-- ============ PROGRESS ============ -->
+  <div class="progress" id="progress">
+    <div class="prog-seg active"></div>
+    <div class="prog-seg"></div>
+    <div class="prog-seg"></div>
+  </div>
+
+  <!-- ============ STEP 1 ============ -->
+  <section class="step" id="step-1">
+    <div class="step-label">STEP 01 ・ BASIC INFO</div>
+    <div class="step-title">あなたの基本情報を入力</div>
+
+    <div class="field">
+      <div class="field-label">あなたの時給（円） <span class="req">必須</span></div>
+      <div class="field-sub">月収÷160で計算できます（例：月給24万円 → 1500円）</div>
+      <input type="number" inputmode="numeric" class="num-input" id="wageInput" placeholder="例：1500" min="500" max="20000" step="50">
+    </div>
+
+    <div class="field">
+      <div class="field-label">雇用形態 <span class="req">必須</span></div>
+      <div class="options" id="optEmploy"></div>
+    </div>
+
+    <div id="err-1"></div>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="nextStep(1)">次へ進む →</button>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2 ============ -->
+  <section class="step" id="step-2" hidden>
+    <div class="step-label">STEP 02 ・ DRINKING PARTY LOSS</div>
+    <div class="step-title">断れなかった飲み会</div>
+
+    <div class="field">
+      <div class="field-label">月に何回参加しますか？ <span class="req">必須</span></div>
+      <div class="options" id="optDrinkFreq"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">1回あたりの平均時間 <span class="req">必須</span></div>
+      <div class="options" id="optDrinkHours"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">1回あたりの平均出費 <span class="req">必須</span></div>
+      <div class="slider-group">
+        <div class="slider-val-display" id="costDisplay">3,000<span class="yen">円</span></div>
+        <div class="slider-bar"><div class="slider-bar-fill" id="costBar"></div></div>
+        <input type="range" class="slider" id="costSlider" min="0" max="10000" value="3000" step="500">
+        <div class="slider-ends"><span>0円</span><span>10,000円</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">本当に行きたかった割合 <span class="req">必須</span></div>
+      <div class="slider-group">
+        <div class="slider-val-display" id="wantDisplay">50<span class="yen">%</span></div>
+        <div class="slider-bar"><div class="slider-bar-fill" id="wantBar"></div></div>
+        <input type="range" class="slider" id="wantSlider" min="0" max="100" value="50">
+        <div class="slider-ends"><span>全部行きたかった</span><span>全部断りたかった</span></div>
+        <div class="slider-note">"断りたかった割合"が損失として計算されます</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">断れなかった理由（複数選択可）</div>
+      <div id="chkDrinkReasons"></div>
+    </div>
+
+    <div id="err-2"></div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="prevStep(2)">← 戻る</button>
+      <button class="btn btn-primary" onclick="nextStep(2)">次へ進む →</button>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3 ============ -->
+  <section class="step" id="step-3" hidden>
+    <div class="step-label">STEP 03 ・ OVERTIME LOSS</div>
+    <div class="step-title">帰れなかった付き合い残業</div>
+
+    <div class="field">
+      <div class="field-label">週に何日、付き合い残業しますか？ <span class="req">必須</span></div>
+      <div class="options" id="optOtFreq"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">1回あたりの平均時間 <span class="req">必須</span></div>
+      <div class="options" id="optOtHours"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">付き合い残業の理由（複数選択可）</div>
+      <div id="chkOtReasons"></div>
+    </div>
+
+    <div id="err-3"></div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="prevStep(3)">← 戻る</button>
+      <button class="btn btn-primary" onclick="calcAndShow()">損失を計算する →</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <div id="result" hidden></div>
+
+  <footer>
+    <div class="brand">Takuma | 人生を数値化するメディア</div>
+    <div class="sub">© SOCIAL OBLIGATION LOSS CALCULATOR</div>
+  </footer>
+</div>
+
+<!-- SVG DEFS -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="pressGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="33%" stop-color="#f59e0b"/>
+      <stop offset="66%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<script>
+/* ============================================================
+   PARTICLES
+============================================================ */
+(function makeParticles() {
+  const root = document.getElementById('particles');
+  const n = 26;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('div');
+    let cls = 'particle';
+    if (i % 5 === 0) cls += ' coin';
+    else if (i % 7 === 0) cls += ' clock';
+    p.className = cls;
+    p.style.left = Math.random() * 100 + '%';
+    p.style.setProperty('--drift', (Math.random() * 40 - 20) + 'px');
+    p.style.animationDuration = (16 + Math.random() * 14) + 's';
+    p.style.animationDelay = -(Math.random() * 24) + 's';
+    root.appendChild(p);
+  }
+})();
+
+/* ============================================================
+   STATE
+============================================================ */
+const state = {
+  step: 1,
+  wage: null,
+  employ: null,
+  drinkFreq: null,
+  drinkHours: null,
+  cost: 3000,
+  want: 50,
+  drinkReasons: [],
+  otFreq: null,
+  otHours: null,
+  otReasons: [],
+};
+
+/* ============================================================
+   MASTER DATA
+============================================================ */
+const EMPLOYS = [
+  { id: 'seishain', label: '正社員' },
+  { id: 'keiyaku', label: '契約・派遣社員' },
+  { id: 'part', label: 'パート・アルバイト' },
+  { id: 'free', label: 'フリーランス' },
+];
+const DRINK_FREQ = [
+  { id: 'f0', label: 'ほぼない（0〜1回）', count: 0.5 },
+  { id: 'f1', label: '2〜3回',             count: 2.5 },
+  { id: 'f2', label: '4〜5回',             count: 4.5 },
+  { id: 'f3', label: '6回以上',            count: 7 },
+];
+const DRINK_HOURS = [
+  { id: 'h0', label: '2時間未満',  hours: 1.5 },
+  { id: 'h1', label: '2〜3時間',   hours: 2.5 },
+  { id: 'h2', label: '3〜4時間',   hours: 3.5 },
+  { id: 'h3', label: '4時間以上',  hours: 5 },
+];
+const DRINK_REASONS = [
+  { id: 'dr1', label: '上司や先輩が誘うから断れない',    exempt: false },
+  { id: 'dr2', label: '断ると評価が下がりそう',          exempt: false },
+  { id: 'dr3', label: '職場の雰囲気・空気が怖い',        exempt: false },
+  { id: 'dr4', label: '幹事を任されているから',          exempt: false },
+  { id: 'dr5', label: '断り方が分からない',              exempt: false },
+  { id: 'dr6', label: '本当は行きたい（損失なし）',      exempt: true },
+];
+const OT_FREQ = [
+  { id: 'o0', label: 'ほぼない（0〜1日）',  days: 2 },
+  { id: 'o1', label: '週2日',              days: 8 },
+  { id: 'o2', label: '週3日',              days: 12 },
+  { id: 'o3', label: '週4日以上',           days: 16 },
+];
+const OT_HOURS = [
+  { id: 'oh0', label: '30分未満',     hours: 0.4 },
+  { id: 'oh1', label: '30分〜1時間',  hours: 0.75 },
+  { id: 'oh2', label: '1〜2時間',     hours: 1.5 },
+  { id: 'oh3', label: '2時間以上',    hours: 2.5 },
+];
+const OT_REASONS = [
+  { id: 'or1', label: '上司がまだいるから帰りにくい',          exempt: false },
+  { id: 'or2', label: '周りが残っているから帰れない',          exempt: false },
+  { id: 'or3', label: '早く帰ると「やる気がない」と思われる',  exempt: false },
+  { id: 'or4', label: '残業代が出る（これは損失ではない）',    exempt: true },
+  { id: 'or5', label: '仕事量が多くて本当に残業が必要',        exempt: true },
+  { id: 'or6', label: '完全に無駄な付き合いだと思っている',    exempt: true },
+];
+
+/* ============================================================
+   INIT STEP 1
+============================================================ */
+(function init1() {
+  document.getElementById('optEmploy').innerHTML = EMPLOYS.map(e =>
+    `<button class="opt" data-id="${e.id}" onclick="pickEmploy('${e.id}')">${escapeHtml(e.label)}</button>`
+  ).join('');
+  document.getElementById('wageInput').addEventListener('input', e => {
+    state.wage = parseInt(e.target.value) || null;
+  });
+})();
+function pickEmploy(id) {
+  state.employ = id;
+  document.querySelectorAll('#optEmploy .opt').forEach(b => b.classList.toggle('selected', b.dataset.id === id));
+}
+
+/* ============================================================
+   INIT STEP 2
+============================================================ */
+(function init2() {
+  document.getElementById('optDrinkFreq').innerHTML = DRINK_FREQ.map(d =>
+    `<button class="opt" data-id="${d.id}" onclick="pickDrinkFreq('${d.id}')">${escapeHtml(d.label)}</button>`
+  ).join('');
+  document.getElementById('optDrinkHours').innerHTML = DRINK_HOURS.map(d =>
+    `<button class="opt" data-id="${d.id}" onclick="pickDrinkHours('${d.id}')">${escapeHtml(d.label)}</button>`
+  ).join('');
+  document.getElementById('chkDrinkReasons').innerHTML = DRINK_REASONS.map(r => `
+    <div class="chk-item ${r.exempt ? 'exempt-row' : ''}" data-id="${r.id}" onclick="toggleDrinkReason('${r.id}')">
+      <div class="chk-box"></div>
+      <div class="chk-text">${escapeHtml(r.label)}</div>
+      ${r.exempt ? '<div class="chk-exempt-badge">除外</div>' : ''}
+    </div>
+  `).join('');
+
+  // Sliders
+  const costSlider = document.getElementById('costSlider');
+  const costDisplay = document.getElementById('costDisplay');
+  const costBar = document.getElementById('costBar');
+  costSlider.addEventListener('input', e => {
+    const v = parseInt(e.target.value);
+    state.cost = v;
+    costDisplay.innerHTML = v.toLocaleString() + '<span class="yen">円</span>';
+    costBar.style.width = (v / 10000 * 100) + '%';
+  });
+  costBar.style.width = '30%';
+
+  const wantSlider = document.getElementById('wantSlider');
+  const wantDisplay = document.getElementById('wantDisplay');
+  const wantBar = document.getElementById('wantBar');
+  wantSlider.addEventListener('input', e => {
+    const v = parseInt(e.target.value);
+    state.want = v;
+    wantDisplay.innerHTML = v + '<span class="yen">%</span>';
+    wantBar.style.width = v + '%';
+    const hue = 120 - (v * 1.2);
+    wantDisplay.style.color = `hsl(${Math.max(0, hue)}, 85%, 60%)`;
+  });
+  wantBar.style.width = '50%';
+})();
+function pickDrinkFreq(id) {
+  state.drinkFreq = id;
+  document.querySelectorAll('#optDrinkFreq .opt').forEach(b => b.classList.toggle('selected', b.dataset.id === id));
+}
+function pickDrinkHours(id) {
+  state.drinkHours = id;
+  document.querySelectorAll('#optDrinkHours .opt').forEach(b => b.classList.toggle('selected', b.dataset.id === id));
+}
+function toggleDrinkReason(id) {
+  const at = state.drinkReasons.indexOf(id);
+  if (at >= 0) state.drinkReasons.splice(at, 1);
+  else state.drinkReasons.push(id);
+  const el = document.querySelector(`#chkDrinkReasons .chk-item[data-id="${id}"]`);
+  const isExempt = DRINK_REASONS.find(r => r.id === id).exempt;
+  el.classList.toggle('checked', state.drinkReasons.includes(id));
+  el.classList.toggle('exempt', isExempt && state.drinkReasons.includes(id));
+}
+
+/* ============================================================
+   INIT STEP 3
+============================================================ */
+(function init3() {
+  document.getElementById('optOtFreq').innerHTML = OT_FREQ.map(o =>
+    `<button class="opt" data-id="${o.id}" onclick="pickOtFreq('${o.id}')">${escapeHtml(o.label)}</button>`
+  ).join('');
+  document.getElementById('optOtHours').innerHTML = OT_HOURS.map(o =>
+    `<button class="opt" data-id="${o.id}" onclick="pickOtHours('${o.id}')">${escapeHtml(o.label)}</button>`
+  ).join('');
+  document.getElementById('chkOtReasons').innerHTML = OT_REASONS.map(r => `
+    <div class="chk-item" data-id="${r.id}" onclick="toggleOtReason('${r.id}')">
+      <div class="chk-box"></div>
+      <div class="chk-text">${escapeHtml(r.label)}</div>
+      ${r.exempt ? '<div class="chk-exempt-badge">除外</div>' : ''}
+    </div>
+  `).join('');
+})();
+function pickOtFreq(id) {
+  state.otFreq = id;
+  document.querySelectorAll('#optOtFreq .opt').forEach(b => b.classList.toggle('selected', b.dataset.id === id));
+}
+function pickOtHours(id) {
+  state.otHours = id;
+  document.querySelectorAll('#optOtHours .opt').forEach(b => b.classList.toggle('selected', b.dataset.id === id));
+}
+function toggleOtReason(id) {
+  const at = state.otReasons.indexOf(id);
+  if (at >= 0) state.otReasons.splice(at, 1);
+  else state.otReasons.push(id);
+  const el = document.querySelector(`#chkOtReasons .chk-item[data-id="${id}"]`);
+  const isExempt = OT_REASONS.find(r => r.id === id).exempt;
+  el.classList.toggle('checked', state.otReasons.includes(id));
+  el.classList.toggle('exempt', isExempt && state.otReasons.includes(id));
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+function nextStep(cur) {
+  const errEl = document.getElementById('err-' + cur);
+  errEl.innerHTML = '';
+  if (cur === 1) {
+    if (!state.wage || state.wage < 500) {
+      errEl.innerHTML = '<div class="err">⚠️ 時給を500円以上で入力してください</div>';
+      return;
+    }
+    if (!state.employ) {
+      errEl.innerHTML = '<div class="err">⚠️ 雇用形態を選択してください</div>';
+      return;
+    }
+  }
+  if (cur === 2) {
+    if (!state.drinkFreq || !state.drinkHours) {
+      errEl.innerHTML = '<div class="err">⚠️ 飲み会の頻度と時間を選択してください</div>';
+      return;
+    }
+  }
+  switchStep(cur + 1);
+}
+function prevStep(cur) { switchStep(cur - 1); }
+function switchStep(target) {
+  state.step = target;
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('step-' + i).hidden = (i !== target);
+  }
+  document.getElementById('result').hidden = (target !== 4);
+  document.querySelectorAll('#progress .prog-seg').forEach((s, i) =>
+    s.classList.toggle('active', i < target)
+  );
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================
+   CALCULATION
+============================================================ */
+function calculate() {
+  // Drink
+  const df = DRINK_FREQ.find(d => d.id === state.drinkFreq);
+  const dh = DRINK_HOURS.find(d => d.id === state.drinkHours);
+  const lossRate = state.want / 100;
+  const drinkMonthlyTime = df.count * dh.hours * lossRate;
+  const drinkMonthlyMoney = df.count * state.cost * lossRate;
+  const drinkAnnualTime = drinkMonthlyTime * 12;
+  const drinkAnnualMoney = drinkMonthlyMoney * 12;
+
+  // Overtime
+  const of_ = OT_FREQ.find(o => o.id === state.otFreq);
+  const oh = OT_HOURS.find(o => o.id === state.otHours);
+  const otMonthlyTime = of_.days * oh.hours;
+  const otAnnualTime = otMonthlyTime * 12;
+  const otAnnualMoney = otAnnualTime * state.wage;
+
+  // Total
+  const totalAnnualTime = drinkAnnualTime + otAnnualTime;
+  const totalAnnualMoney = drinkAnnualMoney + otAnnualMoney;
+  const total5y = totalAnnualMoney * 5;
+  const total10y = totalAnnualMoney * 10;
+
+  // Conversions
+  const travelCount = totalAnnualMoney / 25000;
+  const sideHours = totalAnnualTime;
+  const sleepDays = totalAnnualTime / 7;
+  const bookCount = totalAnnualTime / 3;
+
+  // Pressure score
+  const dCount = state.drinkReasons.filter(id => {
+    const r = DRINK_REASONS.find(x => x.id === id);
+    return !r.exempt;
+  }).length;
+  const oCount = state.otReasons.filter(id => {
+    const r = OT_REASONS.find(x => x.id === id);
+    return !r.exempt;
+  }).length;
+  const pressureScore = Math.min(100, (dCount + oCount) * 15);
+
+  return {
+    drinkAnnualTime, drinkAnnualMoney,
+    otAnnualTime, otAnnualMoney,
+    totalAnnualTime, totalAnnualMoney,
+    total5y, total10y,
+    travelCount, sideHours, sleepDays, bookCount,
+    pressureScore,
+  };
+}
+
+/* ============================================================
+   RESULT RENDERING
+============================================================ */
+function calcAndShow() {
+  const r = calculate();
+
+  // Pressure band
+  let band;
+  if (r.pressureScore <= 30) band = { class: 'badge-green', label: '🟢 比較的自由な職場', col: 'var(--green)',
+    comment: '断れる環境があります。自分の時間を守りやすい職場です。今後もこのバランスを保ちましょう。' };
+  else if (r.pressureScore <= 60) band = { class: 'badge-amber', label: '🟡 同調圧力がある職場', col: 'var(--amber)',
+    comment: '空気を読む必要がある環境。少しずつ断り方を習得する段階。月1回の「No」から始めるのが効果的です。' };
+  else if (r.pressureScore <= 80) band = { class: 'badge-orange', label: '🟠 逃げにくい職場環境', col: 'var(--orange)',
+    comment: '同調圧力が強い職場。この損失は構造的な問題で、個人の努力だけでは解決しにくい段階に入っています。' };
+  else band = { class: 'badge-red', label: '🔴 完全に閉じ込められている', col: 'var(--red)',
+    comment: '断ることが事実上不可能な職場環境。あなたの努力では解決できないレベル。転職の検討も視野に入れるべき状況です。' };
+
+  // Actions
+  let actions;
+  if (r.pressureScore <= 30) actions = [
+    '月1回だけ、飲み会を断ってみる（断り文句を1つ用意しておく）',
+    '付き合い残業の代わりに"早帰り習慣"を宣言する',
+    '浮いた時間で副業・スキルアップ・趣味に使う',
+  ];
+  else if (r.pressureScore <= 60) actions = [
+    '「体調が少し……」を使い倒す（月2回まで）',
+    '19時退勤を"自分ルール"として職場に定着させる',
+    '転職エージェントに登録して、市場価値を把握しておく',
+  ];
+  else if (r.pressureScore <= 80) actions = [
+    'まず"参加はするが二次会は断る"の部分撤退戦略から',
+    '信頼できる同僚に"自分も断りたい"と打ち明ける（仲間を作る）',
+    '転職活動を3ヶ月以内に本格化させる',
+  ];
+  else actions = [
+    '今の職場での損失は"構造的"。個人の努力では解決しにくい',
+    '転職 or 副業の具体的な動きを今月中に1つ起こす',
+    'キャリアコンサルタント（国家資格）の無料相談を予約する',
+  ];
+
+  // Expert banner (high pressure)
+  const expertHTML = r.pressureScore >= 70 ? `
+    <div class="expert-banner ${r.pressureScore >= 85 ? 'strong' : ''}">
+      <b>⚠️ 構造的な問題が示唆されています</b><br>
+      ${r.pressureScore >= 85 ? '今の環境での損失は、あなた個人の努力で解決できる範囲を超えています。' : ''}キャリアコンサルタント（国家資格）の無料相談や、転職エージェントへの登録など、第三者の視点を入れることを強くおすすめします。
+    </div>
+  ` : '';
+
+  // Breakdown ratios
+  const totalT = r.drinkAnnualTime + r.otAnnualTime;
+  const totalM = r.drinkAnnualMoney + r.otAnnualMoney;
+  const drinkRatio = totalM > 0 ? (r.drinkAnnualMoney / totalM) * 100 : 0;
+  const otRatio = totalM > 0 ? (r.otAnnualMoney / totalM) * 100 : 0;
+
+  const html = `
+    <section class="result-section" style="animation-delay:0s">
+      <div class="res-label">ANNUAL LOSS REPORT</div>
+      <div class="res-title">あなたの年間人生損失</div>
+      <div class="dual-score">
+        <div class="dual-cell time">
+          <div class="dual-cell-icon">⏱</div>
+          <div class="dual-cell-label">TIME LOSS</div>
+          <div class="dual-cell-num" id="numTime">0</div>
+          <div class="dual-cell-unit"><b>時間</b> /年</div>
+        </div>
+        <div class="dual-cell money">
+          <div class="dual-cell-icon">¥</div>
+          <div class="dual-cell-label">MONEY LOSS</div>
+          <div class="dual-cell-num" id="numMoney">0</div>
+          <div class="dual-cell-unit"><b>円</b> /年</div>
+        </div>
+      </div>
+      <div class="dual-summary">
+        あなたは年間 <b>${Math.round(r.totalAnnualTime).toLocaleString()}時間（${Math.round(r.totalAnnualTime/24)}日相当）</b> と
+        <b>${Math.round(r.totalAnnualMoney).toLocaleString()}円</b> を、行きたくない飲み会と付き合い残業に費やしています。
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:0.2s">
+      <div class="res-label">LOSS TIMELINE</div>
+      <div class="res-title">このまま続けると……</div>
+      <div class="tl-row">
+        <div class="tl-year">1年後</div>
+        <div class="tl-bar"><div class="tl-fill f1" data-w="33"></div></div>
+        <div class="tl-amount">¥${Math.round(r.totalAnnualMoney).toLocaleString()}</div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-year">5年後</div>
+        <div class="tl-bar"><div class="tl-fill f2" data-w="66"></div></div>
+        <div class="tl-amount">¥${Math.round(r.total5y).toLocaleString()}</div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-year">10年後</div>
+        <div class="tl-bar"><div class="tl-fill f3 peak" data-w="100"></div></div>
+        <div class="tl-amount peak">¥${Math.round(r.total10y).toLocaleString()}</div>
+      </div>
+      <div class="tl-warning">
+        10年間のサラリーは「黙って消えていく」のではなく、<br>
+        <b>¥${Math.round(r.total10y).toLocaleString()}</b> という具体的な数字として失われていきます。
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:0.4s">
+      <div class="res-label">WHAT YOU COULD HAVE DONE</div>
+      <div class="res-title">その時間とお金で、本来できたこと</div>
+      <div class="conv-grid">
+        <div class="conv-card" style="animation-delay:0.55s">
+          <div class="conv-icon">✈️</div>
+          <div class="conv-label">TRAVEL</div>
+          <div class="conv-num">${r.travelCount.toFixed(1)}<span class="small">回</span></div>
+          <div class="conv-jp">海外旅行 年間</div>
+        </div>
+        <div class="conv-card" style="animation-delay:0.7s">
+          <div class="conv-icon">⏰</div>
+          <div class="conv-label">SIDE JOB</div>
+          <div class="conv-num">${Math.round(r.sideHours).toLocaleString()}<span class="small">h</span></div>
+          <div class="conv-jp">副業に使える時間</div>
+        </div>
+        <div class="conv-card" style="animation-delay:0.85s">
+          <div class="conv-icon">😴</div>
+          <div class="conv-label">SLEEP</div>
+          <div class="conv-num">${r.sleepDays.toFixed(0)}<span class="small">日</span></div>
+          <div class="conv-jp">睡眠 7時間換算</div>
+        </div>
+        <div class="conv-card" style="animation-delay:1.0s">
+          <div class="conv-icon">📚</div>
+          <div class="conv-label">READING</div>
+          <div class="conv-num">${Math.round(r.bookCount)}<span class="small">冊</span></div>
+          <div class="conv-jp">読書 3h/冊換算</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:0.6s">
+      <div class="res-label">SOCIAL PRESSURE SCORE</div>
+      <div class="res-title">断れなさ指数</div>
+      <div class="pressure-wrap">
+        <svg class="pressure-svg" viewBox="0 0 200 200">
+          <circle class="pressure-track" cx="100" cy="100" r="85"/>
+          <circle class="pressure-fill" id="pressFill" cx="100" cy="100" r="85"
+                  stroke-dasharray="${2 * Math.PI * 85}" stroke-dashoffset="${2 * Math.PI * 85}"/>
+        </svg>
+        <div class="pressure-center">
+          <div class="pressure-num" id="pressNum">0</div>
+          <div class="pressure-unit">/ 100</div>
+        </div>
+      </div>
+      <div style="text-align:center"><span class="pressure-badge ${band.class}">${band.label}</span></div>
+      <div class="pressure-comment">${escapeHtml(band.comment)}</div>
+    </section>
+
+    <section class="result-section" style="animation-delay:0.8s">
+      <div class="res-label">LOSS BREAKDOWN</div>
+      <div class="res-title">損失の内訳</div>
+      <div class="breakdown-bar">
+        <div class="bd-seg bd-drink" data-w="${drinkRatio}"></div>
+        <div class="bd-seg bd-ot" data-w="${otRatio}"></div>
+      </div>
+      <div class="bd-legend">
+        <div class="bd-leg-item">
+          <div class="bd-leg-dot" style="background:var(--orange)"></div>
+          <div class="bd-leg-name">飲み会</div>
+          <div class="bd-leg-val">
+            ${Math.round(r.drinkAnnualTime)}時間
+            <small>¥${Math.round(r.drinkAnnualMoney).toLocaleString()}/年</small>
+          </div>
+        </div>
+        <div class="bd-leg-item">
+          <div class="bd-leg-dot" style="background:var(--red)"></div>
+          <div class="bd-leg-name">付き合い残業</div>
+          <div class="bd-leg-val">
+            ${Math.round(r.otAnnualTime)}時間
+            <small>¥${Math.round(r.otAnnualMoney).toLocaleString()}/年</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:1.0s">
+      <div class="res-label">NEXT ACTION</div>
+      <div class="res-title">今日から損失を減らすために</div>
+      <div class="action-headline">${escapeHtml(band.label)} のあなたへ</div>
+      <div class="action-list">
+        ${actions.map((a, i) => `
+          <div class="action-item">
+            <div class="action-num">${i + 1}</div>
+            <div class="action-text">${escapeHtml(a)}</div>
+          </div>
+        `).join('')}
+      </div>
+      ${expertHTML}
+    </section>
+
+    <section class="result-section" style="animation-delay:1.2s">
+      <div class="res-label">SERIES</div>
+      <div class="res-title">🔗 仕事の現実シリーズ</div>
+      <div class="series-list">
+        <a class="series-item" href="../shachiku_check/" target="_self">
+          <span class="price price-free">無料</span>💼 社畜度チェッカー＆人生損失計算機
+          <small>会社に捧げた時間を生涯換算</small>
+        </a>
+        <a class="series-item" href="../ai_shigoto_daitai_kakuritsu/" target="_self">
+          <span class="price price-paid">¥500</span>🤖 AI時代 仕事代替確率 完全診断
+          <small>あなたの仕事、2030年に残ってる？</small>
+        </a>
+        <a class="series-item" href="../tenshoku_timing_tedori/" target="_self">
+          <span class="price price-paid">¥500</span>📊 転職 最適タイミング 手取り最大化判定
+          <small>「いつ動けば年収が最大化するか」</small>
+        </a>
+        <a class="series-item" href="../zangyodai_mibarai/" target="_self">
+          <span class="price price-paid">¥500</span>💴 残業代 未払い発見チェッカー
+          <small>過去2年分のサービス残業を即時計算</small>
+        </a>
+        <a class="series-item" href="../kanjo_rodo_shomokudo/" target="_self">
+          <span class="price price-premium">¥980</span>🔥 感情労働 消耗度 限界チェッカー
+          <small>笑顔の代償を可視化</small>
+        </a>
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:1.4s">
+      <div class="res-label">DISCLAIMER</div>
+      <div class="res-title">⚠️ 免責事項</div>
+      <div class="disclaimer">
+        <b>本ツールの数値は入力値をもとにした推定値です。</b>実際の損失額・時間は個人の状況によって異なり、他の可能性もあります。あくまで<b>参考値</b>として、転職・キャリア変更の判断は必ずご自身で行ってください。
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:1.5s">
+      <div class="res-label">SHARE</div>
+      <div class="res-title">結果をシェアする</div>
+      <div class="share-box">
+        <div class="share-text" id="shareText">私の年間人生損失は ${Math.round(r.totalAnnualTime)}時間 / ¥${Math.round(r.totalAnnualMoney).toLocaleString()} でした。
+10年で ¥${Math.round(r.total10y).toLocaleString()}。海外旅行 ${r.travelCount.toFixed(1)}回分が消えていく現実。
+▶ 飲み会・付き合い残業 人生損失計算機
+#人生損失 #社畜度チェック #人生を数値化</div>
+        <div class="share-actions">
+          <button class="share-btn x" onclick="shareX(${Math.round(r.totalAnnualMoney)}, ${Math.round(r.total10y)})">𝕏 でシェア</button>
+          <button class="share-btn" onclick="copyShare()">テキストコピー</button>
+        </div>
+      </div>
+      <button class="restart-btn" onclick="restart()">↺ もう一度計算する</button>
+    </section>
+  `;
+
+  const result = document.getElementById('result');
+  result.innerHTML = html;
+  result.hidden = false;
+  document.getElementById('step-3').hidden = true;
+  document.querySelectorAll('#progress .prog-seg').forEach(s => s.classList.add('active'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // === ANIMATIONS ===
+  requestAnimationFrame(() => {
+    animateNumber('numTime', 0, Math.round(r.totalAnnualTime), 2000);
+    animateNumberYen('numMoney', 0, Math.round(r.totalAnnualMoney), 2000);
+    animateNumber('pressNum', 0, r.pressureScore, 1600);
+
+    // Pressure ring
+    setTimeout(() => {
+      const circ = 2 * Math.PI * 85;
+      const offset = circ * (1 - r.pressureScore / 100);
+      document.getElementById('pressFill').style.strokeDashoffset = offset;
+    }, 200);
+
+    // Timeline bars (staggered)
+    const fills = document.querySelectorAll('.tl-fill');
+    fills.forEach((f, i) => {
+      setTimeout(() => {
+        f.style.width = f.dataset.w + '%';
+      }, 400 + i * 300);
+    });
+
+    // Breakdown bars
+    setTimeout(() => {
+      document.querySelectorAll('.bd-seg').forEach(b => {
+        b.style.width = b.dataset.w + '%';
+      });
+    }, 600);
+  });
+}
+
+function animateNumber(elId, from, to, duration) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const v = Math.round(from + (to - from) * eased);
+    el.textContent = v.toLocaleString();
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+function animateNumberYen(elId, from, to, duration) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const v = Math.round(from + (to - from) * eased);
+    el.textContent = v.toLocaleString();
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ============================================================
+   SHARE
+============================================================ */
+function shareX(annual, total10) {
+  const text = encodeURIComponent(
+    `私の年間人生損失は ¥${annual.toLocaleString()} でした。\n10年で ¥${total10.toLocaleString()} が消えていく現実。\n#人生損失 #社畜度チェック #人生を数値化\n`
+  );
+  const url = encodeURIComponent(location.href);
+  window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank', 'noopener');
+}
+function copyShare() {
+  const t = document.getElementById('shareText').innerText;
+  navigator.clipboard.writeText(t).then(() => {
+    alert('コピーしました');
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('コピーしました');
+  });
+}
+
+/* ============================================================
+   RESTART
+============================================================ */
+function restart() {
+  state.wage = null;
+  state.employ = null;
+  state.drinkFreq = null;
+  state.drinkHours = null;
+  state.cost = 3000;
+  state.want = 50;
+  state.drinkReasons = [];
+  state.otFreq = null;
+  state.otHours = null;
+  state.otReasons = [];
+
+  document.getElementById('result').hidden = true;
+  document.getElementById('result').innerHTML = '';
+  document.getElementById('wageInput').value = '';
+  document.querySelectorAll('.opt').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.chk-item').forEach(b => { b.classList.remove('checked'); b.classList.remove('exempt'); });
+
+  document.getElementById('costSlider').value = 3000;
+  document.getElementById('costDisplay').innerHTML = '3,000<span class="yen">円</span>';
+  document.getElementById('costBar').style.width = '30%';
+  document.getElementById('wantSlider').value = 50;
+  document.getElementById('wantDisplay').innerHTML = '50<span class="yen">%</span>';
+  document.getElementById('wantBar').style.width = '50%';
+
+  switchStep(1);
+}
+
+/* ============================================================
+   UTIL
+============================================================ */
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+</script>
+</body>
+</html>
